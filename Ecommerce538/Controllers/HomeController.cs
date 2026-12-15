@@ -1,15 +1,53 @@
+using Ecommerce538.Data;
 using Ecommerce538.Models;
 using Ecommerce538.ViewModels;
 using Microsoft.AspNetCore.Mvc;
+using Microsoft.EntityFrameworkCore;
 using System.Diagnostics;
 
 namespace Ecommerce538.Controllers
 {
     public class HomeController : Controller
     {
-        public IActionResult Index()
+        private readonly ApplicationDbContext _context = new ApplicationDbContext();
+        public IActionResult Index(ProductFilterVM filter)
         {
-            return View();
+            var products = _context.Products.AsQueryable();
+            products = products.Include(p=>p.Category); 
+            // filter 
+            if(filter.ProductName!= null)
+            {
+                products = products.Where(p=>p.Name.Contains(filter.ProductName)); 
+            }
+            if (filter.MinPrice > 0)
+            {
+                products = products.Where(p => p.Price>= filter.MinPrice);
+            }
+            if (filter.MaxPrice > 0)
+            {
+                products = products.Where(p => p.Price <= filter.MinPrice);
+            }
+            if (filter.CategoryId > 0)
+            {
+                products = products.Where(p => p.CategoryId == filter.CategoryId);
+            }
+            if (filter.BrandId > 0)
+            {
+                products = products.Where(p => p.BrandId == filter.BrandId);
+            }
+            if (filter.IsHot)
+            {
+                products = products.Where(p => p.Discount >30);
+            }
+
+            ViewBag.Categories = _context.Categories.AsEnumerable();
+            ViewData["Brands"] = _context.Brands.AsEnumerable();
+
+            ViewBag.TotalPages = Math.Ceiling(products.Count() / 8.0); 
+            products = products.Skip((filter.page-1)*8).Take(8); 
+
+
+            return View(products.AsEnumerable());
         }
 
         public IActionResult Privacy()
@@ -22,19 +60,25 @@ namespace Ecommerce538.Controllers
             return View();
         }
 
-        public ViewResult PersonalInfo()
+        public ViewResult PersonalInfo(decimal salary , string name )
         {
             var PersonsInDb = new List<Person>(){
                 new Person(){Id = 1  , Name = "Ahmed" , Address = "Cairo" , Salary = 10000} ,
                 new Person(){Id = 2  , Name = "Asmaa" , Address = "Alex" , Salary = 20000} ,
                 new Person(){Id = 3  , Name = "Ali" , Address = "Giza" , Salary = 30000} ,
             };
+            var persons = PersonsInDb.Where(p=> p.Salary>= salary);
 
-            var count = PersonsInDb.Count(); 
+            if(name != null)
+            {
+                persons = PersonsInDb.Where(p => p.Name.Contains(name));
+            }
+
+            var count = persons.Count(); 
 
             return View(new PersonVM
             {
-                Persons = PersonsInDb,
+                Persons = persons.ToList(),
                 Count = count
             }); 
         }
