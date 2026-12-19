@@ -10,48 +10,71 @@
 </header>
 <!-- Filter Section -->
 <section class="py-3 filter-bar">
-    <div class="container">
+    <div class="container ">
         <div class="row" style="background-color: rgba(var(--bs-light-rgb), var(--bs-bg-opacity)) !important;">
             <div class="col-12">
                 <form>
                     <div class="row">
                         <!-- Product Name -->
                         <div class="col-md-3">
-                            <input type="text" class="form-control" placeholder="Product Name" name="ProductName">
+                            <input type="text" class="form-control" placeholder="Product Name" name="ProductName" value="@ViewBag.ProductName">
                         </div>
 
                         <!-- Price Range -->
                         <div class="col-md-2">
-                            <input type="number" class="form-control" placeholder="Min Price" name="MinPrice">
+                            <input type="number" class="form-control" placeholder="Min Price" name="MinPrice" value="@ViewBag.MinPrice">
                         </div>
                         <div class="col-md-2">
-                            <input type="number" class="form-control" placeholder="Max Price" name="MaxPrice">
+                            <input type="number" class="form-control" placeholder="Max Price" name="MaxPrice" value="@ViewBag.MaxPrice">
                         </div>
 
                         <!-- Category -->
                         <div class="col-md-2">
                             <select name="CategoryId" class="form-control">
                                 <option>--Select Category--</option>
+                                @* @if (ViewData["Categories"] is List<Category> categories)
+                                {
+                                    @foreach (var item in categories)
+                                    {
+                                        <option value="@item.Id">@item.Name</option>
+
+                                    }
+                                } *@
+
                                 @foreach (var item in ViewBag.Categories)
                                 {
-                                    <option value="@item.Id" >@item.Name</option> 
+                                    @if (item.Id == ViewBag.CategoryId)
+                                    {
+                                        <option value="@item.Id" selected>@item.Name</option>
+                                    }
+                                    else
+                                    {
+                                        <option value="@item.Id">@item.Name</option>
+                                    }
                                 }
                             </select>
                         </div>
                         <!-- Brand -->
                         <div class="col-md-2">
-                            <select name="BrandId"  class="form-control">
+                            <select name="BrandId" class="form-control">
                                 <option>--Select Brand--</option>
-                                    @foreach (var item in ViewData["Brands"] as IEnumerable<Brand> )
+                                @foreach (var item in ViewBag.Brands)
+                                {
+                                    @if (item.Id == ViewBag.BrandId)
                                     {
-                                    <option value="@item.Id">@item.Name</option>
+                                        <option value="@item.Id" selected>@item.Name</option>
                                     }
+                                    else
+                                    {
+                                        <option value="@item.Id">@item.Name</option>
+                                    }
+                                }
                             </select>
                         </div>
                         <!-- Hot Product Checkbox -->
                         <div class="col-md-1">
                             <div class="form-check">
-                                <input type="checkbox" class="form-check-input" name="IsHot" value="True">
+                                <input type="checkbox" class="form-check-input" name="IsHot" value="True" @(ViewBag.IsHot != null && ViewBag.IsHot ? "checked" : "")>
                                 <label class="form-check-label">Hot</label>
                             </div>
                         </div>
@@ -111,19 +134,21 @@
             }
         </div>
     </div>
-    <nav aria-label="Page navigation example" class="">
-        <ul class="pagination  flex justify-content-center align-items-center">
-            <li class="page-item">
-                <a class="page-link" href="#" aria-label="Previous">
+    <nav aria-label="Page navigation example">
+        <ul class="pagination flex justify-content-center align-content-center">
+            <li class="page-item @(ViewBag.CurrentPage == 1 ? "disabled" : "")">
+                <a class="page-link" href="/Home/Index?Page=@(ViewBag.CurrentPage - 1)">
                     <span aria-hidden="true">&laquo;</span>
                 </a>
             </li>
-            @for (int i = 1; i <= @ViewBag.TotalPages; i++)
+            @for (var i = 1; i <= @ViewBag.TotalPages; i++)
             {
-                <li class="page-item"><a class="page-link" href="/Home/Index?page=@i">@i</a></li>
+                <li class="page-item @(ViewBag.CurrentPage == i ? "active" : "")">
+                    <a class="page-link" href="/Home/Index?page=@i">@i</a>
+                </li>
             }
-            <li class="page-item">
-                <a class="page-link" href="#" aria-label="Next">
+            <li class="page-item  @(ViewBag.CurrentPage == ViewBag.TotalPages ? "disabled" : "")">
+                <a class="page-link" href="/Home/Index?Page=@(ViewBag.CurrentPage + 1)">
                     <span aria-hidden="true">&raquo;</span>
                 </a>
             </li>

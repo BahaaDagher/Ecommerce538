@@ -5,49 +5,63 @@ using Microsoft.AspNetCore.Mvc;
 using Microsoft.EntityFrameworkCore;
 using System.Diagnostics;
 
-namespace Ecommerce538.Controllers
+namespace Ecommerce538.Areas.Customer.Controllers
 {
+    [Area("Customer")]
     public class HomeController : Controller
     {
         private readonly ApplicationDbContext _context = new ApplicationDbContext();
         public IActionResult Index(ProductFilterVM filter)
         {
             var products = _context.Products.AsQueryable();
-            products = products.Include(p=>p.Category); 
+            products = products.Include(p => p.Category);
             // filter 
-            if(filter.ProductName!= null)
+            if (filter.ProductName != null)
             {
-                products = products.Where(p=>p.Name.Contains(filter.ProductName)); 
+                products = products.Where(p => p.Name.Contains(filter.ProductName));
+                ViewBag.ProductName = filter.ProductName;
             }
             if (filter.MinPrice > 0)
             {
-                products = products.Where(p => p.Price>= filter.MinPrice);
+                products = products.Where(p => p.Price - (p.Price * p.Discount / 100) >= filter.MinPrice);
+                ViewBag.MinPrice = filter.MinPrice;
+
             }
             if (filter.MaxPrice > 0)
             {
-                products = products.Where(p => p.Price <= filter.MinPrice);
+                products = products.Where(p => p.Price - (p.Price * p.Discount / 100) >= filter.MaxPrice);
+                ViewBag.MaxPrice = filter.MaxPrice;
+
             }
             if (filter.CategoryId > 0)
             {
                 products = products.Where(p => p.CategoryId == filter.CategoryId);
+                ViewBag.CategoryId = filter.CategoryId;
+
             }
             if (filter.BrandId > 0)
             {
                 products = products.Where(p => p.BrandId == filter.BrandId);
+                ViewBag.BrandId = filter.BrandId;
             }
             if (filter.IsHot)
             {
-                products = products.Where(p => p.Discount >30);
+                products = products.Where(p => p.Discount >= 50);
+                ViewBag.IsHot = filter.IsHot;
             }
+            //ViewData["Categories"] = _context.Categories.ToList();
+            ViewBag.Categories = _context.Categories.ToList();
+            //ViewBag.Brands = _context.Brands.ToList();
+            ViewData["Brands"] = _context.Brands.ToList();
+            ViewBag.TotalPages = (int)Math.Ceiling(products.Count() / 8.0);
+            ViewBag.CurrentPage = filter.Page;
 
-            ViewBag.Categories = _context.Categories.AsEnumerable();
-            ViewData["Brands"] = _context.Brands.AsEnumerable();
-
-            ViewBag.TotalPages = Math.Ceiling(products.Count() / 8.0); 
-            products = products.Skip((filter.page-1)*8).Take(8); 
+            products = products.Skip((filter.Page - 1) * 8).Take(8);
 
 
-            return View(products.AsEnumerable());
+
+
+            return View(products.ToList());
         }
 
         public IActionResult Privacy()
