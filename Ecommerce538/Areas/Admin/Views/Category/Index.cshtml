@@ -5,7 +5,7 @@
             <h2 class="display-6">All Categories</h2>
         </div>
         <div class="col-md-6 text-md-end text-start mt-2 mt-md-0">
-            <a class="btn btn-success">Create</a>
+            <a href="/Admin/Category/Create" class="btn btn-success">Create</a>
         </div>
     </div>
 
@@ -43,10 +43,12 @@
                                 }
                             </td>
                             <td>
-                                <a type="button" class="btn btn-warning">Edit</a>
-                                <a class="btn btn-danger btn-delete">Delete</a>
+                                <a href="/Admin/Category/Update/@item.Id" type="button" class="btn btn-warning">Edit</a>
+                                <a href="/Admin/Category/Delete/@item.Id"
+                                   class="btn btn-danger btn-delete">
+                                    Delete
+                                </a>
                             </td>
-                           
                         </tr>
                     }
                 </tbody>
@@ -55,3 +57,31 @@
     </div>
 </div>
 
+<script>
+    document.querySelectorAll('.btn-delete').forEach(button => {
+        button.addEventListener('click', function (e) {
+
+            e.preventDefault();
+
+            let url = this.getAttribute('href');
+
+            Swal.fire({
+                title: 'Are you sure?',
+                text: "You won't be able to revert this!",
+                icon: 'warning',
+                showCancelButton: true,
+                confirmButtonColor: '#d33',
+                cancelButtonColor: '#3085d6',
+                confirmButtonText: 'Yes, delete it!',
+                cancelButtonText: 'Cancel'
+            }).then((result) => {
+
+                if (result.isConfirmed) {
+                    window.location.href = url;
+                }
+
+            });
+
+        });
+    });
+</script>

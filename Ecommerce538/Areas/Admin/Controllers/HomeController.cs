@@ -9,5 +9,9 @@ namespace Ecommerce538.Areas.Admin.Controllers
         {
             return View();
         }
+        public IActionResult NotfoundPage()
+        {
+            return View();
+        }
     }
 }
