@@ -1,9 +1,11 @@
-﻿using Ecommerce538.Data;
+﻿using Ecommerce538.CustomValidations;
+using Ecommerce538.Data;
 using Ecommerce538.Models;
 using Microsoft.AspNetCore.Mvc;
 using Microsoft.EntityFrameworkCore;
 using Microsoft.EntityFrameworkCore.Migrations.Operations;
 using Microsoft.Extensions.Configuration.EnvironmentVariables;
+using System.ComponentModel.DataAnnotations;
 
 namespace Ecommerce538.Areas.Admin.Controllers
 {
@@ -24,8 +26,12 @@ namespace Ecommerce538.Areas.Admin.Controllers
             return View(); 
         }
         [HttpPost]
-        public IActionResult Create(Brand brand , IFormFile ImageFile)
+        public IActionResult Create(Brand brand , [MaxFileSize(1)]IFormFile ImageFile)
         {
+            if (!ModelState.IsValid)
+            {
+                return View();  
+            }
             if(ImageFile!= null && ImageFile.Length > 0)
             {
                 //insert  into wwwroot

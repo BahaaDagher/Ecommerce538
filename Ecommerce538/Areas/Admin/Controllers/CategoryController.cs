@@ -24,8 +24,15 @@ namespace Ecommerce538.Areas.Admin.Controllers
         [HttpPost]
         public IActionResult Create(Category category)
         {
+            if (!ModelState.IsValid)
+            {
+                TempData["Error_Notification"] = "invalid Data"; 
+                return View(); 
+            }
             _context.Categories.Add(category);
-            _context.SaveChanges(); 
+            _context.SaveChanges();
+            //Response.Cookies.Append("Successful_Notification" , "category created Successfully"); 
+            TempData["Successful_Notification"] = "category created Successfully"; 
             return RedirectToAction(nameof(Index));
         }
         [HttpGet]

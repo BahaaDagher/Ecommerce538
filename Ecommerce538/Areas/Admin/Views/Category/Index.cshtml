@@ -8,7 +8,8 @@
             <a href="/Admin/Category/Create" class="btn btn-success">Create</a>
         </div>
     </div>
-
+    @* <h2>@Context.Request.Cookies["Successful_Notification"]</h2> *@
+    @* <h2>@TempData["Successful_Notification"]</h2> *@
     <div class="row">
         <div class="col-12">
 
@@ -56,6 +57,10 @@
         </div>
     </div>
 </div>
+
+@section Scripts {
+    <partial name="_NotificationPartial" />
+}
 
 <script>
     document.querySelectorAll('.btn-delete').forEach(button => {
